@@ -13,7 +13,36 @@ One server runs per database. A second one refuses to start.
 
 ## Expose it to the internet
 
-Only live mode needs this. Put an HTTPS reverse proxy in front of `127.0.0.1:3000` and forward only:
+Only live mode needs this: Recall.ai opens the agent's page and sends events to a public HTTPS address.
+
+### Cloudflare Tunnel (default)
+
+Works from a laptop or a server, without opening a port. It is free and needs a domain on Cloudflare.
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com), open **Networking → Tunnels**, choose **Create a tunnel**
+   and name it `meetbai`.
+2. It shows an install command. Do not run it. Copy only the long token at its end into `.env` as `TUNNEL_TOKEN`.
+3. In the tunnel's **Routes** tab, choose **Add route → Published application**. Pick a hostname such as
+   `meetbai.example.com` and enter the service URL `http://server:3000`.
+4. Set `PUBLIC_BASE_URL=https://meetbai.example.com` in `.env`. It must be a hostname of its own, without a path.
+5. If the domain uses **Bot Fight Mode**, turn it off. It can block Recall.ai, and Cloudflare offers no exception for
+   one hostname. This affects the whole domain, so use another domain if you rely on it.
+6. Start everything:
+
+```sh
+docker compose --profile tunnel up -d --build
+```
+
+Open `https://meetbai.example.com/agent`. You should see the agent's tile, not a login page or an error. A laptop has to
+stay awake while the agent is in a meeting. `docker compose --profile tunnel down` takes the address offline again and
+keeps your data.
+
+Avoid the temporary `trycloudflare.com` addresses: they change on every start and are not dependable. The free plan of
+ngrok shows browsers a warning page first, which would likely stop Recall.ai's browser.
+
+### Your own reverse proxy
+
+Put it in front of `127.0.0.1:3000`, start with `docker compose up -d --build server`, and forward only:
 
 | Path | Used by |
 |---|---|
@@ -76,7 +105,7 @@ Back up, then:
 
 ```sh
 git pull
-docker compose up -d --build server
+docker compose up -d --build server    # with the tunnel: docker compose --profile tunnel up -d --build
 ```
 
 This leaves running meetings and applies new migrations. Migrations only go forward; going back means restoring the
@@ -87,7 +116,7 @@ backup with the earlier version.
 | Sign | Look at |
 |---|---|
 | it never joins | `meeting list` shows the reason; then `doctor --online` |
-| it joins but does not speak | the server log; `PUBLIC_BASE_URL` must reach `/agent` from the internet, with WebSockets |
+| it joins but does not speak | the server log; `PUBLIC_BASE_URL` must reach `/agent` from the internet, with WebSockets. With the tunnel: `docker compose logs tunnel` |
 | it does not react to its name | speech recognition may spell it differently: `setup --alias <spelling>` |
 | it says it found nothing | `source list`: the series needs **every** scope of a source |
 | memory is paused | `meeting show`: someone present is not on the name list |

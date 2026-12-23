@@ -95,3 +95,23 @@ becomes a new proposal, so the earlier fact is not overwritten.
 | Finding commitments fails | retried five times with growing delays, then marked failed; `source retry` starts again |
 | Server stops | leaves its meetings first, including one it is still joining |
 | Meeting requested but not started in `ADMISSION_TIMEOUT_SECONDS` | failed as `not_started_in_time` |
+
+## Why it is built this way
+
+- **Our own page in the meeting, not Recall.ai's managed OpenAI connection.** Controlling when that connection responds
+  needs an OpenAI call ID that Recall.ai's API reference does not document how to get. With our page, the server holds the
+  OpenAI connection: it decides when to speak, the key never leaves it, and the voice provider can be replaced alone. The
+  cost is one more audio hop and a public HTTPS address.
+- **Code decides when to respond, not a prompt.** "Stay silent unless addressed" fails unpredictably as an instruction.
+  The cost: a name that is transcribed wrongly can lead to silence, so operators can add spellings.
+- **No administrative network interface.** There is no operator login to build, attack or misconfigure. The cost: actions
+  take up to a second, and one server runs per database.
+- **A series needs every scope of a source.** A transcript from a joint meeting holds both teams' information, so one of
+  the two scopes is not enough. A source without a scope is visible to nobody.
+- **The audience rule is chosen per series.** Google Meet gives a display name, not an identity. `host_admitted` trusts
+  whoever the host lets in. `name_list` pauses memory while someone unlisted is present or nobody can be seen; it catches
+  mistakes and strangers, not someone who types a colleague's name. The host remains the real gate, so do not grant
+  sensitive scopes to meetings with open links.
+- **Retention has no default.** How long text may be kept depends on law, contracts and what people were told, so `setup`
+  asks. `0` never stores live transcripts and refuses imports. A record a person confirmed is the organization's own
+  statement, so it stays until its source is deleted.

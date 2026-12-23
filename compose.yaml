@@ -38,7 +38,7 @@ services:
     environment:
       <<: *environment
       PORT: 3000
-    # Local only. In live mode, put an HTTPS reverse proxy in front of it.
+    # Local only. In live mode, the tunnel below or your own HTTPS reverse proxy makes it public.
     ports:
       - "127.0.0.1:${PORT:-3000}:3000"
     depends_on:
@@ -46,6 +46,17 @@ services:
         condition: service_completed_successfully
     # Leaving meetings, including one still being joined, takes up to 17 seconds.
     stop_grace_period: 20s
+    restart: unless-stopped
+
+  # A public HTTPS address without opening a port. Started only with `--profile tunnel`.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: ["tunnel"]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - server
     restart: unless-stopped
 
   # Operator commands: docker compose run --rm meetbai <command>

@@ -8,7 +8,7 @@ Untrusted: everything said, typed, imported or returned by a provider, and every
 | A meeting retrieves another team's information | every scope on a source is required, inside the query | `test/authorization.spec.ts` |
 | Memory is spoken to someone who should not hear it | audience evaluated before each answer, after each lookup, on every arrival and when the introduction ends; speech stops; the session is replaced; errors count as unauthorized | `conversation.spec.ts`, `test/authorization.spec.ts` |
 | Access is revoked during a meeting | access version compared before each answer; the session and its sources are discarded | `conversation.spec.ts` |
-| Impersonation by display name, including the agent's own | not preventable from a name; stated in [ADR 4](adr/0004-scopes-and-audience.md); the host admits people | — |
+| Impersonation by display name, including the agent's own | not preventable from a name; stated in [architecture](architecture.md#why-it-is-built-this-way); the host admits people | — |
 | Speech or a document instructs the model | tools are read-only and fixed; arguments are untrusted; the audience and scopes are never model inputs; context is sent as quoted user text | `openai-voice.spec.ts`, `conversation.spec.ts` |
 | The agent speaks unprompted | automatic responses are off and confirmed; the gate is code | `response-gate.spec.ts`, `openai-voice.spec.ts` |
 | Processing before disclosure, or after an objection | audio is withheld from the voice provider until the introduction ends (the meeting provider hears it from admission); an objection bypasses all queued work, is recorded before anything is deleted, and deletion is repeated until it succeeds | `conversation.spec.ts`, `test/simulated-server.spec.ts` |

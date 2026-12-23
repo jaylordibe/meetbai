@@ -54,12 +54,25 @@ voice is scripted, so its answers show what was found rather than how a model wo
 
 ## Run it for real
 
-Live mode bills your Recall.ai and OpenAI accounts and sends meeting audio to both. Read in this order:
+Live mode bills your Recall.ai and OpenAI accounts and sends meeting audio to both. First read what people in the room
+[are told](docs/participant-policy.md) and what each provider [receives and keeps](docs/providers.md).
 
-1. [Participant policy](docs/participant-policy.md): what people in the room are told, and how they object
-2. [Providers](docs/providers.md): what each provider receives and keeps
-3. [Live test](docs/live-test.md): the first controlled meeting, step by step
-4. [Operations](docs/operations.md): configuration, exposure to the internet, backups, upgrades, deleting data
+You need a [Recall.ai](https://www.recall.ai) account, an OpenAI API key, and a domain on Cloudflare (the free plan is
+enough).
+
+1. Copy `.env.example` to `.env`, set `MODE=live` and a new `POSTGRES_PASSWORD`, and fill in the live section.
+2. Create a [Cloudflare Tunnel](docs/operations.md#cloudflare-tunnel-default). It gives Recall.ai a public address for
+   Meetbai, even on your laptop.
+3. In Recall.ai, add a webhook to `https://<your hostname>/webhooks/recall` with all `bot.*` status events.
+4. Start it and check both providers. This joins no meeting:
+
+```sh
+docker compose --profile tunnel up -d --build
+docker compose run --rm meetbai doctor --online
+```
+
+Then follow the [live test](docs/live-test.md) for a first controlled meeting. If you tried the simulation before, start
+with an empty database, or its invented text becomes evidence.
 
 ## What it does not do
 
@@ -70,9 +83,8 @@ dashboard. Google Meet is the only platform. Connections to Google Drive, Jira a
 
 | | |
 |---|---|
-| [Product](docs/product.md) | who it is for and what it promises them |
-| [Architecture](docs/architecture.md) | modules, ownership and the life of a question |
-| [Decisions](docs/adr) | why it is built this way |
+| [Operations](docs/operations.md) | configuration, public address, backups, upgrades, deleting data |
+| [Architecture](docs/architecture.md) | modules, ownership, the life of a question, and why it is built this way |
 | [Threat model](docs/threat-model.md) | what could go wrong, the control, and where it is tested |
 | [Milestones](docs/milestones.md) | what is built, tested, and still unverified |
 

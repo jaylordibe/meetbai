@@ -7,9 +7,8 @@ audio of everyone present to them. Nothing in the test suite does this; a person
 
 1. A Recall.ai account: API key, its region, and the workspace verification secret (`whsec_…`).
 2. An OpenAI API key with access to a Realtime model, a transcription model, and a text model.
-3. A public HTTPS address that forwards to `127.0.0.1:3000`. Only `/health`, `/agent` and `/webhooks/recall`
-   are served.
-4. In the Recall.ai dashboard, a status webhook to `https://<address>/webhooks/recall`. If it has its own
+3. A public HTTPS address: set up the [Cloudflare Tunnel](operations.md#cloudflare-tunnel-default).
+4. In the Recall.ai dashboard, a webhook to `https://<address>/webhooks/recall` with all `bot.*` status events. If it has its own
    secret, add it to `RECALL_WEBHOOK_SECRETS`, separated by a comma.
 5. A new Google Meet with only people who have agreed.
 6. A new, empty database. Never one used for simulated meetings, whose invented text would become evidence.
@@ -24,7 +23,7 @@ MAX_CONCURRENT_MEETINGS=1
 ## Run
 
 ```sh
-docker compose up -d --build server
+docker compose --profile tunnel up -d --build
 meetbai doctor --online     # read-only requests; creates nothing
 meetbai setup --organization "Test" --agent-name <name> --retention-days 1
 meetbai scope add live-test "Live test"
