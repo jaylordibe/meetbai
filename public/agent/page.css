@@ -1,0 +1,32 @@
+/* Seen as a small video tile, so everything is large, high-contrast and few words. */
+:root {
+  --ink: #f4f1ea;
+  --ground: #14231f;
+  --signal: #7fd1ae;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  display: grid;
+  place-items: center;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+main { width: 1120px; }
+.signal { display: flex; justify-content: center; align-items: center; gap: 22px; height: 220px; }
+.signal i { width: 30px; height: 30px; border-radius: 15px; background: var(--signal); }
+#status { margin-top: 24px; font-size: 104px; font-weight: 650; letter-spacing: -0.02em; }
+.disclosure { margin-top: 28px; font-size: 42px; }
+.hint { margin-top: 14px; font-size: 36px; opacity: 0.85; }
+
+[data-presence='speaking'] .signal i { animation: speak 700ms ease-in-out infinite alternate; }
+[data-presence='thinking'] .signal i { animation: think 900ms ease-in-out infinite alternate; }
+.signal i:nth-child(2) { animation-delay: 120ms !important; }
+.signal i:nth-child(3) { animation-delay: 240ms !important; }
+.signal i:nth-child(4) { animation-delay: 360ms !important; }
+.signal i:nth-child(5) { animation-delay: 480ms !important; }
+[data-presence='paused'], [data-presence='degraded'], [data-presence='connecting'] { --signal: #f0b45c; }
+@keyframes speak { to { height: 190px; } }
+@keyframes think { to { opacity: 0.25; } }

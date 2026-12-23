@@ -1,0 +1,44 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.eslintcache
+.npm/
+
+# Secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Database backups hold what people said
+*.dump
+backups/
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+tmp/
+*.pid
+
+# Editors
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Personal Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md

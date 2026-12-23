@@ -1,0 +1,55 @@
+{
+  "name": "meetbai",
+  "version": "0.1.0",
+  "description": "Self-hosted conversational AI teammate that joins meetings, remembers what was said, and answers aloud with evidence.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "bin": {
+    "meetbai": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "boundaries": "depcruise --config .dependency-cruiser.cjs src",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run boundaries && npm test",
+    "start": "node dist/main.js",
+    "meetbai": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.6",
+    "@nestjs/core": "12.7.6",
+    "@nestjs/platform-express": "12.7.6",
+    "commander": "15.1.0",
+    "kysely": "0.29.10",
+    "openai": "7.82.1",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "ws": "8.23.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@swc/core": "1.16.32",
+    "@testcontainers/postgresql": "12.2.3",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/ws": "8.18.2",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "unplugin-swc": "2.0.0",
+    "vitest": "5.1.2"
+  }
+}

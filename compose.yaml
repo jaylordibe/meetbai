@@ -1,0 +1,61 @@
+name: meetbai
+
+x-meetbai: &meetbai
+  build: .
+  image: meetbai:local
+  env_file:
+    - path: .env
+      required: false
+  environment: &environment
+    DATABASE_URL: postgres://meetbai:${POSTGRES_PASSWORD:-meetbai}@database:5432/meetbai
+
+services:
+  # Not published to the host: only the services below can reach it.
+  database:
+    image: postgres:18.3
+    environment:
+      POSTGRES_USER: meetbai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meetbai}
+      POSTGRES_DB: meetbai
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meetbai -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    <<: *meetbai
+    command: ["node", "dist/cli.js", "migrate"]
+    depends_on:
+      database:
+        condition: service_healthy
+
+  server:
+    <<: *meetbai
+    environment:
+      <<: *environment
+      PORT: 3000
+    # Local only. In live mode, put an HTTPS reverse proxy in front of it.
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # Leaving meetings, including one still being joined, takes up to 17 seconds.
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  # Operator commands: docker compose run --rm meetbai <command>
+  meetbai:
+    <<: *meetbai
+    profiles: ["cli"]
+    entrypoint: ["node", "dist/cli.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  database:
